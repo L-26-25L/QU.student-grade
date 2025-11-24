@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درجات المواد</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    h2 { text-align: center; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 50px; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+    th { background-color: #4CAF50; color: white; }
+    .chart-container { width: 80%; margin: auto; margin-bottom: 50px; }
+</style>
+</head>
+<body>
+
+<h2>مقارنة المواد وأفضل كويز</h2>
+
+<div class="chart-container">
+    <canvas id="bestQuizChart"></canvas>
+</div>
+
+<!-- جدول المواد -->
+<table id="gradesTable">
+    <thead>
+        <tr>
+            <th>المادة</th>
+            <th>كويز 1</th>
+            <th>كويز 2</th>
+            <th>Midterm</th>
+            <th>Report</th>
+            <th>Final</th>
+            <th>إجمالي أعمال السنة</th>
+            <th>النسبة المئوية</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>اقتصاد</td>
+            <td contenteditable="true">18</td>
+            <td contenteditable="true">20</td>
+            <td contenteditable="true">22</td>
+            <td contenteditable="true">24</td>
+            <td contenteditable="true">28</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>ماث</td>
+            <td contenteditable="true">19</td>
+            <td contenteditable="true">17</td>
+            <td contenteditable="true">20</td>
+            <td contenteditable="true">23</td>
+            <td contenteditable="true">27</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>عرب</td>
+            <td contenteditable="true">20</td>
+            <td contenteditable="true">21</td>
+            <td contenteditable="true">23</td>
+            <td contenteditable="true">22</td>
+            <td contenteditable="true">29</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <!-- أضف مواد أخرى هنا -->
+    </tbody>
+</table>
+
+<script>
+// دالة لحساب أعمال السنة والنسبة
+function calculateGrades() {
+    const table = document.getElementById("gradesTable");
+    const rows = table.querySelectorAll("tbody tr");
+    let bestQuizData = [];
+    let subjects = [];
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+        const quiz1 = parseFloat(cells[1].innerText) || 0;
+        const quiz2 = parseFloat(cells[2].innerText) || 0;
+        const midterm = parseFloat(cells[3].innerText) || 0;
+        const report = parseFloat(cells[4].innerText) || 0;
+        const final = parseFloat(cells[5].innerText) || 0;
+
+        const yearWork = midterm + report;
+        cells[6].innerText = yearWork;
+
+        const totalMax = 25 + 25 + 30; // افتراضياً: Quiz1+Quiz2+YearWork
+        const percentage = ((quiz1 + quiz2 + yearWork + final) / (100)) * 100;
+        cells[7].innerText = percentage.toFixed(1) + "%";
+
+        // أفضل كويز
+        bestQuizData.push(Math.max(quiz1, quiz2));
+        subjects.push(cells[0].innerText);
+    });
+
+    // تحديث الرسم البياني
+    bestQuizChart.data.labels = subjects;
+    bestQuizChart.data.datasets[0].data = bestQuizData;
+    bestQuizChart.update();
+}
+
+// إعداد الرسم البياني
+const ctx = document.getElementById('bestQuizChart').getContext('2d');
+const bestQuizChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'أفضل كويز لكل مادة',
+            data: [],
+            backgroundColor: 'rgba(75, 192, 192, 0.7)',
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: true },
+            title: { display: true, text: 'أفضل كويز لكل مادة' }
+        },
+        scales: {
+            y: { beginAtZero: true, max: 25 }
+        }
+    }
+});
+
+// حدث تلقائي عند أي تعديل في الجدول
+document.querySelectorAll("#gradesTable td[contenteditable='true']").forEach(cell => {
+    cell.addEventListener("input", calculateGrades);
+});
+
+// حساب أول مرة عند تحميل الصفحة
+calculateGrades();
+</script>
+
+</body>
+</html>
